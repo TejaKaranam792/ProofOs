@@ -1,0 +1,10 @@
+[
+  "function updateScore(address user, uint256 delta, bool positive, uint8 category, string calldata reason) external",
+  "function batchUpdateScores(address[] calldata users, uint256[] calldata deltas, bool[] calldata positives, uint8[] calldata categories, string[] calldata reasons) external",
+  "function setVerifier(address verifier, bool status) external",
+  "function getScore(address user) external view returns (uint256)",
+  "function getBreakdown(address user) external view returns (tuple(uint256 github, uint256 task, uint256 bounty, uint256 certification))",
+  "function getScoreHistory(address user) external view returns (tuple(uint256 delta, bool positive, uint8 category, uint256 timestamp, string reason)[])",
+  "function getLevel(address user) external view returns (uint8)",
+  "event ScoreUpdated(address indexed user, uint256 oldScore, uint256 newScore, uint256 delta, bool positive, uint8 category)"
+]

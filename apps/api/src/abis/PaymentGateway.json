@@ -1,0 +1,6 @@
+[
+  "function payForVerification(address candidate) external payable",
+  "function checkVerified(address employer, address candidate) external view returns (bool)",
+  "function verificationFee() external view returns (uint256)",
+  "event VerificationPaid(address indexed employer, address indexed candidate, uint256 amount, uint256 platformCut, uint256 candidateCut)"
+]

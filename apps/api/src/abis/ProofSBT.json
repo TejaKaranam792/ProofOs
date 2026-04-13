@@ -1,0 +1,7 @@
+[
+  "function mint(address to, string calldata metadataURI, uint8 proofType, string calldata title, string calldata evidenceUrl, uint256 reputationDelta) external returns (uint256)",
+  "function setVerifier(address verifier, bool status) external",
+  "function getTokensOf(address wallet) external view returns (uint256[] memory)",
+  "function proofCount(address) external view returns (uint256)",
+  "event ProofMinted(uint256 indexed tokenId, address indexed soul, uint8 proofType, string metadataURI, address indexed verifier, uint256 reputationDelta)"
+]

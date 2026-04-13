@@ -1,0 +1,17 @@
+[
+  "function mint(address to, string calldata metadataURI, uint8 proofType, string calldata title, string calldata evidenceUrl, uint256 reputationDelta) external returns (uint256)",
+  "function revokeProof(uint256 tokenId) external",
+  "function burnProof(uint256 tokenId) external",
+  "function setVerifier(address verifier, bool status) external",
+  "function getTokensOf(address wallet) external view returns (uint256[] memory)",
+  "function getProofData(uint256 tokenId) external view returns (tuple(uint8 proofType, string title, string evidenceUrl, address verifier, uint256 reputationDelta, uint256 mintedAt, bool active))",
+  "function totalSupply() external view returns (uint256)",
+  "function tokenURI(uint256 tokenId) external view returns (string)",
+  "function ownerOf(uint256 tokenId) external view returns (address)",
+  "function verifiers(address) external view returns (bool)",
+  "function soulOf(uint256) external view returns (address)",
+  "function proofCount(address) external view returns (uint256)",
+  "event ProofMinted(uint256 indexed tokenId, address indexed soul, uint8 proofType, string metadataURI, address indexed verifier, uint256 reputationDelta)",
+  "event ProofRevoked(uint256 indexed tokenId, address indexed soul, address indexed revokedBy)",
+  "event VerifierUpdated(address indexed verifier, bool status, address indexed updatedBy)"
+]

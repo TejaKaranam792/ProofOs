@@ -1,0 +1,41 @@
+{
+  "name": "proofos",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:generate": "turbo run db:generate",
+    "db:migrate": "turbo run db:migrate",
+    "db:seed": "turbo run db:seed",
+    "contracts:test": "turbo run test --filter=contracts",
+    "contracts:compile": "turbo run compile --filter=contracts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "prettier": "^3.2.5",
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "npm@10.5.0",
+  "dependencies": {
+    "ethers": "6.11.1",
+    "lodash": "^4.18.1",
+    "lit": "3.3.2"
+  },
+  "overrides": {
+    "viem": "2.47.12",
+    "abitype": "1.2.3",
+    "ox": "0.14.13",
+    "lit": "3.3.2"
+  }
+}

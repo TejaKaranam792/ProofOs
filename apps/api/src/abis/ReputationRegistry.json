@@ -1,0 +1,6 @@
+[
+  "function updateScore(address user, uint256 delta, bool positive, uint8 category, string calldata reason) external",
+  "function getScore(address user) external view returns (uint256)",
+  "function setVerifier(address verifier, bool status) external",
+  "event ScoreUpdated(address indexed user, uint256 oldScore, uint256 newScore, uint256 delta, bool positive, uint8 category)"
+]

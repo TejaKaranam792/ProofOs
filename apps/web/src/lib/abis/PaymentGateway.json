@@ -1,0 +1,15 @@
+[
+  "function payForVerification(address candidate) external payable",
+  "function candidateWithdraw() external",
+  "function emergencyWithdraw() external",
+  "function setVerificationFee(uint256 newFee) external",
+  "function setTreasury(address newTreasury) external",
+  "function checkVerified(address employer, address candidate) external view returns (bool)",
+  "function getCandidateEarnings(address candidate) external view returns (uint256)",
+  "function verificationFee() external view returns (uint256)",
+  "function platformFeePercent() external view returns (uint256)",
+  "function totalCollected() external view returns (uint256)",
+  "function totalVerifications() external view returns (uint256)",
+  "event VerificationPaid(address indexed employer, address indexed candidate, uint256 amount, uint256 platformCut, uint256 candidateCut)",
+  "event CandidateWithdraw(address indexed candidate, uint256 amount)"
+]

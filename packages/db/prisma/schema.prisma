@@ -1,0 +1,250 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  EMPLOYER
+  ADMIN
+}
+
+enum ProofType {
+  GITHUB_PR
+  GITHUB_COMMIT
+  GITHUB_REPO
+  TASK_COMPLETION
+  BOUNTY
+  CERTIFICATION
+}
+
+enum ProofStatus {
+  PENDING
+  VERIFYING
+  VERIFIED
+  MINTING
+  MINTED
+  REJECTED
+}
+
+enum SubscriptionPlan {
+  FREE
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+// ─── Models ──────────────────────────────────────────────────────────────────
+
+model User {
+  id              String           @id @default(cuid())
+  walletAddress   String           @unique
+  githubId        String?          @unique
+  githubUsername  String?
+  githubAccessToken String?
+  email           String?          @unique
+  displayName     String?
+  avatarUrl       String?
+  bio             String?          @db.Text
+  role            UserRole         @default(USER)
+  reputationScore Int              @default(0)
+  trustScore      Int              @default(0)
+  hireReadyScore  Int              @default(0)
+  skillGraph      Json?            // Expertise heatmap
+  isVetted        Boolean          @default(false)
+  nonce           String?          // SIWE nonce
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  // Relations
+  proofs              Proof[]
+  reputationEvents    ReputationEvent[]
+  githubContributions GithubContribution[]
+  tasks               Task[]
+  subscription        Subscription?
+  apiKeys             ApiKey[]
+  employerSearches    EmployerSearch[]     @relation("EmployerSearches")
+  candidateSearches   EmployerSearch[]     @relation("CandidateSearches")
+  shortlists          Shortlist[]
+  shortlistedBy       ShortlistCandidate[]
+
+  @@index([walletAddress])
+  @@index([githubUsername])
+  @@map("users")
+}
+
+model Proof {
+  id              String      @id @default(cuid())
+  userId          String
+  tokenId         String?     // on-chain token ID
+  contractAddress String?
+  metadataURI     String?     // IPFS URI
+  proofType       ProofType
+  title           String
+  description     String      @db.Text
+  evidenceUrl     String
+  status          ProofStatus @default(PENDING)
+  txHash          String?
+  rejectionReason String?
+  reputationDelta Int         @default(0)
+  complexityScore Int?
+  impactScore     Int?
+  aiAnalysis      Json?            // Analysis from Gemini
+  embeddings      Json?            // Vector embeddings for semantic search
+  skillTags       String[]    @default([])
+  verifiedAt      DateTime?
+  mintedAt        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // Relations
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reputationEvent ReputationEvent?
+
+  @@index([userId])
+  @@index([status])
+  @@index([proofType])
+  @@map("proofs")
+}
+
+model GithubContribution {
+  id          String    @id @default(cuid())
+  userId      String
+  repoUrl     String
+  repoName    String
+  repoOwner   String
+  prUrl       String?
+  prNumber    Int?
+  prTitle     String?
+  commitCount Int       @default(0)
+  mergedAt    DateTime?
+  languages   String[]  @default([])
+  stars       Int       @default(0)
+  verified    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("github_contributions")
+}
+
+model Task {
+  id          String      @id @default(cuid())
+  userId      String
+  title       String
+  description String      @db.Text
+  evidenceUrl String
+  skillTags   String[]    @default([])
+  status      ProofStatus @default(PENDING)
+  verifiedAt  DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("tasks")
+}
+
+model ReputationEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  proofId   String?  @unique
+  delta     Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proof     Proof?   @relation(fields: [proofId], references: [id])
+
+  @@index([userId])
+  @@map("reputation_events")
+}
+
+model EmployerSearch {
+  id          String   @id @default(cuid())
+  employerId  String
+  candidateId String
+  paid        Boolean  @default(false)
+  txHash      String?
+  amountPaid  String?  // ETH amount as string
+  createdAt   DateTime @default(now())
+
+  employer    User     @relation("EmployerSearches", fields: [employerId], references: [id])
+  candidate   User     @relation("CandidateSearches", fields: [candidateId], references: [id])
+
+  @@index([employerId])
+  @@index([candidateId])
+  @@map("employer_searches")
+}
+
+model Shortlist {
+  id          String   @id @default(cuid())
+  employerId  String
+  name        String
+  description String?
+  candidates  ShortlistCandidate[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employer    User     @relation(fields: [employerId], references: [id])
+
+  @@map("shortlists")
+}
+
+model ShortlistCandidate {
+  id          String   @id @default(cuid())
+  shortlistId String
+  candidateId String
+  matchScore  Int?
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  shortlist   Shortlist @relation(fields: [shortlistId], references: [id], onDelete: Cascade)
+  candidate   User      @relation(fields: [candidateId], references: [id])
+
+  @@unique([shortlistId, candidateId])
+  @@map("shortlist_candidates")
+}
+
+model Subscription {
+  id                   String           @id @default(cuid())
+  userId               String           @unique
+  plan                 SubscriptionPlan @default(FREE)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  validUntil           DateTime?
+  cancelAtPeriodEnd    Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  userId    String
+  key       String   @unique
+  name      String
+  requests  Int      @default(0)
+  limit     Int      @default(1000)
+  active    Boolean  @default(true)
+  lastUsed  DateTime?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([key])
+  @@map("api_keys")
+}

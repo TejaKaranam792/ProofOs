@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": "proofos-web",
+  "buildCommand": "cd ../.. && npm run build --filter=@proofos/web",
+  "outputDirectory": "apps/web/.next",
+  "installCommand": "npm ci",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "env": {
+    "NEXT_PUBLIC_API_URL": "@proofos_api_url",
+    "NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID": "@proofos_wc_project_id",
+    "NEXT_PUBLIC_PROOF_SBT_ADDRESS": "@proofos_sbt_address",
+    "NEXT_PUBLIC_PAYMENT_GATEWAY_ADDRESS": "@proofos_gateway_address",
+    "NEXT_PUBLIC_REPUTATION_REGISTRY_ADDRESS": "@proofos_reputation_address",
+    "NEXT_PUBLIC_CHAIN_ID": "11155111"
+  }
+}
